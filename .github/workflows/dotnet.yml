@@ -73,7 +73,7 @@ jobs:
         dotnet-version: 8.0.x
 
     - name: Publish App
-      run: dotnet publish Bank/Bank.csproj -c Release -o ./publish 
+      run: dotnet publish fortumakov/fortumakov.csproj -c Release -o ./publish 
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
