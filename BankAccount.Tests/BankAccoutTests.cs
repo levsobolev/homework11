@@ -16,7 +16,7 @@ namespace BankAccountTests
 
             // Assert (Проверка)
             Assert.IsTrue(result);
-            Assert.AreEqual(60m, account.Balance);
+            Assert.AreEqual(60m, account.Balance); 
         }
 
         [TestMethod]
