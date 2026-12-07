@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BankAccount.Tests/BankAccountTests.csproj" Id="3f9239c5-4e50-4d6c-98f1-be3eaecd57d7" />
+  <Project Path="fortumakov/fortumakov.csproj" />
+</Solution>
