@@ -1,0 +1,82 @@
+name: .NET CI/CD
+
+on:
+  push:
+    branches: [ "master" ] # Убедитесь, что ветка называется master (или поменяйте на main)
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  # Джоб 1: Сборка
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Build
+      run: dotnet build --no-restore --configuration Release
+
+    # Сохраняем результат сборки, чтобы передать его в следующий джоб
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-output
+        path: |
+          **/bin/Release/
+          **/obj/Release/
+
+  # Джоб 2: Тестирование
+  test:
+    needs: build # Тесты запустятся ТОЛЬКО если сборка прошла успешно
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+
+    # Скачиваем результат сборки из предыдущего джоба
+    - name: Download Build Artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: build-output
+
+    - name: Test
+      # Запускаем тесты без пересборки (--no-build), используя скачанные файлы
+      run: dotnet test --no-build --configuration Release --verbosity normal
+
+  # Джоб 3: Публикация (CD)
+  publish:
+    needs: test # Публикация запустится ТОЛЬКО если тесты пройдены
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master' # Выполнять только для ветки master
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Publish App
+      run: dotnet publish Bank/Bank.csproj -c Release -o ./publish 
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: BankApp-Release
+        path: ./publish
